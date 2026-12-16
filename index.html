@@ -59,6 +59,7 @@
 ------------------------------------------------------------------- */
 @font-face{font-family:"Noto Serif KR";font-weight:900;font-style:normal;font-display:swap;src:url("assets/fonts/NotoSerifKR-Black.subset.woff2") format("woff2")}
 @font-face{font-family:"Pretendard";font-weight:400;font-style:normal;font-display:swap;src:url("assets/fonts/Pretendard-Regular.subset.woff2") format("woff2")}
+@font-face{font-family:"Lilita One";font-weight:400;font-style:normal;font-display:swap;src:url("assets/fonts/LilitaOne-latin.woff2") format("woff2")}
 @font-face{font-family:"Pretendard";font-weight:700;font-style:normal;font-display:swap;src:url("assets/fonts/Pretendard-Bold.subset.woff2") format("woff2")}
 
 :root{
@@ -550,7 +551,7 @@ button.vcard:hover .vplay{background:#fff}
 .lmeta li{padding:2px 11px;border-radius:999px;background:var(--paper);font-size:.82rem;font-weight:700;color:var(--ink-soft)}
 .lbody .btn{margin-top:auto;align-self:flex-start}
 /* 파닉스 LAB 강조 카드 */
-.lgrid{max-width:1000px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
+.lgrid{max-width:1000px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
 .lfeat{border:3px solid var(--navy-deep);box-shadow:0 0 0 6px var(--yellow),0 18px 40px rgba(27,35,80,.22);animation:featGlow 2.4s ease-in-out infinite}
 @keyframes featGlow{50%{box-shadow:0 0 0 10px #ffe873,0 22px 46px rgba(27,35,80,.28)}}
 .pcover{position:relative;width:100%;padding:0;border:0;border-bottom:3px solid var(--navy-deep);cursor:pointer;background:repeating-conic-gradient(from 0deg at 72% 62%,#3b3cf0 0 9deg,#2a2bd8 9deg 18deg);font:inherit;color:#fff;text-align:left;overflow:hidden}
@@ -563,6 +564,13 @@ button.vcard:hover .vplay{background:#fff}
 .p-tags span{background:#1fe0a8;color:#0b1f5c;font-weight:800;font-size:.78rem;padding:3px 10px;border-radius:999px}
 .p-tags span:nth-child(2){background:#fff;color:#2a2bd8}
 .p-tags span:nth-child(3){background:#ff3d8b;color:#fff}
+.bcover{position:relative;width:100%;padding:0;border:0;cursor:pointer;background:#ffe45c;font:inherit;color:#1b1b1b;text-align:left;overflow:hidden}
+.bcover img{position:absolute;right:6%;top:12%;width:40%;height:auto;object-fit:contain;background:#fff;border:3px solid #1b1b1b;border-radius:22px;box-shadow:5px 6px 0 #1b1b1b;transform:rotate(3deg);transition:transform .3s}
+.bcover:hover img,.bcover:focus-visible img{transform:scale(1.05) rotate(-2deg)}
+.b-word{position:absolute;left:6%;top:14%;font-family:"Lilita One",var(--font-body);font-weight:400;font-size:clamp(2.3rem,5.2vw,3.5rem);line-height:1;letter-spacing:.01em;color:#1b1b1b}
+.b-word em{font-style:normal;color:#ff4f8f}
+.b-tags{position:absolute;left:6%;bottom:9%;display:flex;flex-wrap:wrap;gap:6px;max-width:50%}
+.b-tags span{background:#fff;border:2px solid #1b1b1b;color:#1b1b1b;font-weight:800;font-size:.76rem;padding:2px 10px;border-radius:999px}
 .p-acts{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .lfeat .lbody .btn{margin-top:0}
 .p-go{font-size:1.06rem;padding-inline:24px;animation:pickPulse 2s ease-out infinite}
@@ -1349,16 +1357,23 @@ dialog::backdrop{background:rgba(15,20,48,.86)}
         </div>
       </article>
       <article class="lcard">
-        <span class="lcover"><span class="dev-badge on-cover">개발 중</span><img src="assets/img/lab-justice.webp" width="900" height="540" loading="lazy" alt="Justice 원서특강 LAB 화면: 조별 과제 점수를 나누는 공정 측정기"></span>
+        <button class="lcover bcover" type="button" data-lab="bookplay" aria-label="북앤플레이 펀 프라이데이 열기">
+          <span class="b-word" aria-hidden="true">Book<br><em>&amp;</em> Play</span>
+          <img src="worksheets/bookplay/assets/kelly_hello.gif" width="360" height="360" loading="lazy" alt="손을 흔들며 안녕 하는 켈리콩">
+          <span class="b-tags" aria-hidden="true"><span>소리 퍼레이드</span><span>소리 기차</span><span>버블 팡</span></span>
+        </button>
         <div class="lbody">
-          <h3>Justice 원서특강 LAB</h3>
-          <p class="lq">한 명은 아무것도 안 했는데 모두 100점, 공정할까요?</p>
-          <ul class="lmeta"><li>Justice 특강</li><li>탭 5개</li><li>영어 음성 49개</li></ul>
-          <button class="btn btn-navy" type="button" data-lab="justice">Justice 원서특강 LAB 열기</button>
+          <h3>북앤플레이 펀 프라이데이</h3>
+          <p class="lq">반 친구들이 한 팀! 큰 화면으로 소리 내고, 맞히고, 별을 모아요.</p>
+          <ul class="lmeta"><li>파닉스반</li><li>게임 5가지</li><li>큰 화면용</li></ul>
+          <div class="p-acts">
+            <button class="btn btn-navy" type="button" data-lab="bookplay">북앤플레이 열기</button>
+            <a class="p-new-win" href="worksheets/bookplay/index.html" target="_blank" rel="noopener">새 창에서 열기 →</a>
+          </div>
         </div>
       </article>
     </div>
-    <p class="lab-note">개발 중인 체험판으로, 수업에서 쓰는 워크시트의 일부입니다. LAB마다 소리가 나니 볼륨을 켜 주세요. 음성은 AI 음성입니다.</p>
+    <p class="lab-note">수업에서 쓰는 워크시트의 일부입니다. 소리가 나니 볼륨을 켜 주세요. 음성은 AI 음성입니다.</p>
   </div>
 </section>
 
@@ -1554,7 +1569,7 @@ dialog::backdrop{background:rgba(15,20,48,.86)}
 <dialog class="ldlg" id="ldlg" aria-labelledby="ldlgT">
   <div class="ldlg-bar on-navy">
     <strong id="ldlgT">워크시트</strong>
-    <a id="ldlgNew" href="worksheets/justice-lab.html" target="_blank" rel="noopener">새 창에서 열기</a>
+    <a id="ldlgNew" href="https://kelly-english.github.io/KELLY-PHONICS-LAB/trial.html" target="_blank" rel="noopener">새 창에서 열기</a>
     <button class="xbtn" type="button" data-close><svg aria-hidden="true"><use href="#i-x"/></svg>닫기</button>
   </div>
   <iframe id="ldlgF" title="워크시트 체험판" src="about:blank" allow="autoplay; fullscreen"></iframe>
@@ -1584,7 +1599,7 @@ dialog::backdrop{background:rgba(15,20,48,.86)}
   var VCATS = { story: '원장 이야기' };
 
   var LABS = {
-    justice: { title: 'Justice 원서특강 LAB 체험판', src: 'worksheets/justice-lab.html' },
+    bookplay: { title: '북앤플레이 펀 프라이데이', src: 'worksheets/bookplay/index.html' },
     phonics: { title: '켈리 파닉스 LAB 체험판', src: 'https://kelly-english.github.io/KELLY-PHONICS-LAB/trial.html' }
   };
 

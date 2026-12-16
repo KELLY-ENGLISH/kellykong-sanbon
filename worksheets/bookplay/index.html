@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>북앤플레이 펀 프라이데이</title>
+<meta name="claude:search" content="A big-screen phonics game board for a Friday class where the whole class plays as one team, led by a cartoon teacher character. It has five games: letter sound parade, first-sound detective, a blending train for short words, an upper and lowercase memory match, and a sight word bubble pop. Stars fill a shared class mission meter that ends in a celebration screen. Bright yellow, black and pink sticker style, like a classroom quiz show.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--y:#ffe45c;--y2:#fff3a8;--pk:#ff7aa8;--pk2:#ffd6e4;--ink:#1d1a1f;--w:#fff;--sky:#bfe8ff;--gr:#8be3a6;--kr:'Jua',system-ui,sans-serif;--en:'Andika','Jua',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--y);color:var(--ink);font:18px/1.4 var(--kr);overflow:hidden;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:3px solid var(--ink);background:var(--w);border-radius:16px;padding:.45em 1em;box-shadow:0 4px 0 var(--ink);transition:transform .08s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible{outline:4px solid var(--pk);outline-offset:3px}
+.k{background:var(--w);border:3px solid var(--ink);border-radius:50%;object-fit:cover;display:block}
+.en{font-family:var(--en);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top{position:fixed;inset:0 0 auto 0;height:clamp(64px,9vh,92px);display:flex;align-items:center;gap:clamp(8px,1.2vw,18px);padding:0 clamp(10px,1.6vw,24px);background:var(--ink);color:var(--w);z-index:5}
+#top .logo{display:flex;align-items:center;gap:10px;font-size:clamp(18px,2vw,30px);white-space:nowrap;cursor:pointer}
+#top .logo img{width:clamp(44px,6.5vh,66px);height:clamp(44px,6.5vh,66px);border-color:var(--y)}
+#top .logo b{color:var(--y);font-weight:400}
+#meter{flex:1;display:flex;align-items:center;gap:10px;min-width:120px}
+#bar{flex:1;height:clamp(22px,3.4vh,34px);background:#3a343d;border-radius:99px;border:3px solid var(--y);overflow:hidden;position:relative}
+#fill{height:100%;width:0;background:repeating-linear-gradient(45deg,var(--pk) 0 18px,#ff95bb 18px 36px);transition:width .6s cubic-bezier(.3,1.6,.5,1)}
+#cnt{font-size:clamp(16px,1.8vw,28px);color:var(--y);white-space:nowrap}
+#top button{background:var(--y);color:var(--ink);padding:.3em .8em;font-size:clamp(14px,1.3vw,20px);box-shadow:0 3px 0 #000}
+@media(max-width:720px){#top .logo span,#hideS{display:none}}
+</style>
+<header id="top">
+  <div class="logo" id="goHome" title="처음 화면"><img class="k" src="assets/kelly_hello.gif" alt="켈리콩"><span>북앤플레이 <b>Fun Friday</b></span></div>
+  <div id="meter"><div id="bar"><div id="fill"></div></div><div id="cnt">별 0 / 20</div></div>
+  <button id="plus" title="별 하나 더 (단축키 S)">+ 별</button>
+  <button id="setBtn">글자 설정</button>
+  <button id="fs">전체화면</button>
+</header>
+
+<style>
+main{position:fixed;inset:clamp(64px,9vh,92px) 0 0 0;overflow:auto}
+section.scr{display:none;min-height:100%;padding:clamp(12px,2.4vh,30px) clamp(12px,2.4vw,40px)}
+section.scr.on{display:flex;flex-direction:column}
+h2{font-weight:400;font-size:clamp(26px,3.6vw,54px);margin:0;line-height:1.05}
+.sub{font-size:clamp(16px,1.6vw,26px);margin:.3em 0 0}
+.row{display:flex;gap:clamp(10px,1.4vw,22px);align-items:center;flex-wrap:wrap}
+.card{background:var(--w);border:4px solid var(--ink);border-radius:28px;box-shadow:0 8px 0 var(--ink)}
+.ctrl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:auto;padding-top:clamp(10px,2vh,24px)}
+.ctrl button{font-size:clamp(18px,1.8vw,28px)}
+.ctrl .go{background:var(--pk);color:var(--ink)}
+.ctrl .star{background:var(--gr)}
+.hint{font-size:clamp(13px,1.1vw,17px);opacity:.75;text-align:center;margin-top:8px}
+</style>
+<main>
+
+<!-- HOME -->
+<style>
+#home{gap:clamp(14px,2.4vh,28px)}
+.hero{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:clamp(14px,3vw,48px);align-items:center}
+.hero img{width:clamp(180px,32vh,360px);height:clamp(180px,32vh,360px);border-width:5px;box-shadow:0 8px 0 var(--ink)}
+.hero h1{font-weight:400;font-size:clamp(40px,6vw,96px);line-height:1;margin:0}
+.hero h1 em{font-style:normal;color:var(--w);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink)}
+.today{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;font-size:clamp(16px,1.6vw,24px)}
+.today .ch{font-family:var(--en);font-weight:700;background:var(--w);border:3px solid var(--ink);border-radius:12px;padding:0 .45em;font-size:1.25em}
+@media(max-width:600px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.today{justify-content:center}}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:clamp(10px,1.4vw,20px)}
+.g{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:clamp(12px,1.6vw,20px);border-radius:24px}
+.g img{width:clamp(84px,12vh,130px);height:clamp(84px,12vh,130px)}
+.g .n{font-size:clamp(20px,1.8vw,30px)}
+.g .d{font-size:clamp(13px,1.05vw,17px);opacity:.8;line-height:1.3}
+.g .t{font-size:clamp(13px,1vw,16px);background:var(--y2);border:2px solid var(--ink);border-radius:99px;padding:0 .7em}
+.g:nth-child(1){background:var(--pk2)}.g:nth-child(2){background:var(--sky)}.g:nth-child(3){background:#d9f7e1}.g:nth-child(4){background:var(--y2)}.g:nth-child(5){background:#e9ddff}
+.mission{font-size:clamp(15px,1.4vw,22px)}
+.mission b{color:var(--pk);-webkit-text-stroke:1px var(--ink)}
+</style>
+<section class="scr on" id="home">
+  <div class="hero">
+    <img class="k" src="assets/kelly_hello.gif" alt="안녕~ 인사하는 켈리콩">
+    <div>
+      <h1>켈리콩의<br><em>Fun Friday!</em></h1>
+      <p class="mission">우리 반은 모두 한 팀! 게임에서 맞힐 때마다 별을 모아요. 별 <b id="goalTxt">20</b>개를 모으면 켈리콩 축하 파티가 열려요.</p>
+      <div class="today" id="today"></div>
+    </div>
+  </div>
+  <div class="games" id="games"></div>
+  <p class="hint">단축키: → 다음 · Space 소리/정답 공개 · S 별 주기 · W 다시 해보기 · H 처음 화면 · F 전체화면</p>
+</section>
+
+<!-- 1 PARADE -->
+<style>
+#parade .stage{flex:1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(12px,2vw,32px);align-items:stretch;margin-top:clamp(8px,1.6vh,18px)}
+.big{display:flex;align-items:center;justify-content:center;font-family:var(--en);font-weight:700;font-size:clamp(130px,26vh,330px);line-height:1;gap:.12em}
+.big .lo{color:var(--pk);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+.side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:clamp(12px,2vw,24px);text-align:center}
+.side img.k{width:clamp(120px,20vh,220px);height:clamp(120px,20vh,220px)}
+.pic{font-size:clamp(80px,15vh,170px);line-height:1;transition:transform .4s}
+.say{font-size:clamp(22px,2.6vw,42px)}
+.say .en{font-size:1.15em}
+.tip{font-size:clamp(14px,1.3vw,20px);background:var(--y2);border:2px solid var(--ink);border-radius:12px;padding:.2em .7em}
+.veil{visibility:hidden}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:var(--w)}
+.dots i.on{background:var(--pk)}
+@media(max-width:760px){#parade .stage{grid-template-columns:1fr}}
+</style>
+<section class="scr" id="parade">
+  <h2>소리 퍼레이드</h2>
+  <p class="sub">글자를 보고 다 같이 외쳐요: <span class="en">"A says /æ/, /æ/, apple!"</span></p>
+  <div class="stage">
+    <div class="card big" id="pBig"></div>
+    <div class="card side">
+      <img class="k" src="assets/kelly_focus.gif" alt="집중! 켈리콩">
+      <div id="pReveal" class="veil">
+        <div class="pic" id="pPic"></div>
+        <div class="say" id="pSay"></div>
+        <div class="tip" id="pTip"></div>
+      </div>
+    </div>
+  </div>
+  <div class="dots" id="pDots"></div>
+  <div class="ctrl">
+    <button id="pPrev">← 이전</button>
+    <button class="go" id="pShow">소리 공개 (Space)</button>
+    <button id="pSpeak">단어 듣기</button>
+    <button class="star" id="pStar">다 같이 잘했어! ★</button>
+    <button id="pNext">다음 →</button>
+  </div>
+</section>
+
+<!-- 2 DETECTIVE -->
+<style>
+#detective .stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(12px,2vw,32px);margin-top:clamp(8px,1.6vh,18px)}
+.q{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;position:relative}
+.q .pic{font-size:clamp(120px,24vh,260px)}
+.q .w{font-family:var(--en);font-weight:700;font-size:clamp(28px,3.4vw,54px);min-height:1.2em}
+.q img.k{position:absolute;left:-18px;top:-18px;width:clamp(120px,22vh,230px);height:clamp(120px,22vh,230px);box-shadow:0 6px 0 var(--ink)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,24px);align-content:center}
+.opts button{font-family:var(--en);font-weight:700;font-size:clamp(90px,17vh,200px);line-height:1;padding:.12em 0 .2em;border-width:5px;border-radius:30px;box-shadow:0 10px 0 var(--ink)}
+.opts button:nth-child(1){background:var(--pk2)}.opts button:nth-child(2){background:var(--sky)}.opts button:nth-child(3){background:#d9f7e1}
+.opts button.ok{background:var(--gr);animation:pop .5s}
+.opts button.no{animation:shake .45s;opacity:.35}
+@keyframes pop{50%{transform:scale(1.12)}}
+@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+@media(max-width:760px){#detective .stage{grid-template-columns:1fr}}
+</style>
+<section class="scr" id="detective">
+  <h2>첫소리 탐정</h2>
+  <p class="sub">그림 이름의 <b>첫소리</b>는 무슨 글자일까? 다 같이 손가락으로 가리키고 외쳐요!</p>
+  <div class="stage">
+    <div class="card q"><img class="k" src="assets/kelly_letssee.gif" alt="어디 보자~ 켈리콩"><div class="pic" id="dPic"></div><div class="w" id="dWord"></div></div>
+    <div class="opts" id="dOpts"></div>
+  </div>
+  <div class="ctrl">
+    <button id="dSpeak">단어 듣기</button>
+    <button id="dCase">대문자로 보기</button>
+    <button class="go" id="dNext">다음 문제 →</button>
+  </div>
+</section>
+
+<!-- 3 BLEND -->
+<style>
+#blend .stage{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(10px,2vh,24px)}
+.train{display:flex;align-items:flex-end;gap:clamp(4px,.8vw,12px);transition:gap .6s}
+.eng{position:relative;width:clamp(150px,22vh,240px);height:clamp(170px,26vh,280px);background:var(--pk);border:5px solid var(--ink);border-radius:30px 30px 18px 18px;box-shadow:0 8px 0 var(--ink);display:flex;align-items:center;justify-content:center}
+.eng img.k{width:78%;height:auto;aspect-ratio:1;border-width:4px}
+.eng::before{content:"";position:absolute;top:-34px;left:18%;width:26%;height:34px;background:var(--ink);border-radius:8px 8px 0 0}
+.car{position:relative;width:clamp(120px,19vh,210px);height:clamp(140px,22vh,240px);background:var(--w);border:5px solid var(--ink);border-radius:22px;box-shadow:0 8px 0 var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--en);font-weight:700;font-size:clamp(90px,16vh,180px);line-height:1;cursor:pointer;transition:background .2s,transform .2s,border-radius .6s,margin .6s}
+.car.lit{background:var(--y2);transform:translateY(-14px)}
+.car.v{color:#e0336f}
+.car::after,.eng::after{content:"";position:absolute;bottom:-26px;left:14%;width:34px;height:34px;border-radius:50%;background:var(--ink);box-shadow:calc(clamp(120px,19vh,210px)*.5) 0 0 var(--ink)}
+.train.merged{gap:0}
+.train.merged .car{border-radius:0;margin-left:-5px;background:var(--gr)}
+.train.merged .car:last-child{border-radius:0 22px 22px 0}
+.reveal{display:flex;align-items:center;gap:20px;min-height:clamp(90px,15vh,170px)}
+.reveal .pic{font-size:clamp(80px,14vh,160px)}
+.reveal .w{font-family:var(--en);font-weight:700;font-size:clamp(50px,8vh,100px)}
+.rail{width:min(100%,1100px);height:10px;background:var(--ink);border-radius:6px;margin-top:-6px}
+</style>
+<section class="scr" id="blend">
+  <h2>소리 기차 칙칙폭폭</h2>
+  <p class="sub">칸을 하나씩 누르면 다 같이 소리를 내요. 그다음 "슝~ 합치기!"로 소리를 이어 붙여 단어를 읽어요.</p>
+  <div class="stage">
+    <div class="train" id="train"></div>
+    <div class="rail"></div>
+    <div class="reveal veil" id="bReveal"><div class="pic" id="bPic"></div><div class="w" id="bWord"></div></div>
+  </div>
+  <div class="ctrl">
+    <button id="bSlow">천천히 듣기</button>
+    <button class="go" id="bMerge">슝~ 합치기! (Space)</button>
+    <button class="star" id="bStar">읽었다! ★</button>
+    <button id="bNext">다음 기차 →</button>
+  </div>
+  <p class="hint" id="bNote"></p>
+</section>
+
+<!-- 4 MATCH -->
+<style>
+#match .grid{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.4vw,20px);margin-top:clamp(8px,1.6vh,18px);align-content:center}
+.mc{aspect-ratio:3/3.6;perspective:900px;cursor:pointer;border:0;padding:0;background:none;box-shadow:none}
+.mc .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.mc.open .in{transform:rotateY(180deg)}
+.mc .fa,.mc .ba{position:absolute;inset:0;backface-visibility:hidden;border:4px solid var(--ink);border-radius:22px;box-shadow:0 7px 0 var(--ink);display:flex;align-items:center;justify-content:center}
+.mc .fa{background:var(--pk);flex-direction:column;gap:4px}
+.mc .fa img{width:62%;height:auto;aspect-ratio:1}
+.mc .fa span{font-size:clamp(14px,1.4vw,22px)}
+.mc .ba{transform:rotateY(180deg);background:var(--w);font-family:var(--en);font-weight:700;font-size:clamp(60px,10vh,130px)}
+.mc.up .ba{background:var(--sky)}
+.mc.done .ba{background:var(--gr)}
+.mc.done{animation:pop .5s}
+@media(max-width:760px){#match .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<section class="scr" id="match">
+  <h2>대소문자 짝꿍 찾기</h2>
+  <p class="sub">대문자와 소문자 짝꿍을 찾아요. 친구들이 "몇 번째 줄, 몇 번째 카드!" 하고 말하면 선생님이 뒤집어요.</p>
+  <div class="grid" id="mGrid"></div>
+  <div class="ctrl"><button class="go" id="mNew">새 판 시작</button></div>
+</section>
+
+<!-- 5 SIGHT -->
+<style>
+#sight .field{flex:1;position:relative;margin-top:clamp(8px,1.6vh,18px);min-height:320px;background:var(--sky);overflow:hidden}
+.bub{position:absolute;width:clamp(130px,19vh,210px);aspect-ratio:1;border-radius:50%;border:5px solid var(--ink);background:radial-gradient(circle at 32% 28%,#fff 0 14%,#ffffffcc 15% 30%,var(--pk2) 31%);display:flex;align-items:center;justify-content:center;font-family:var(--en);font-weight:700;font-size:clamp(34px,5.4vh,64px);cursor:pointer;box-shadow:0 8px 0 var(--ink);animation:bob 3.2s ease-in-out infinite;padding:0}
+.bub:nth-child(2n){animation-delay:-1.1s;background:radial-gradient(circle at 32% 28%,#fff 0 14%,#ffffffcc 15% 30%,var(--y2) 31%)}
+.bub:nth-child(3n){animation-delay:-2s;background:radial-gradient(circle at 32% 28%,#fff 0 14%,#ffffffcc 15% 30%,#d9f7e1 31%)}
+.bub.popd{animation:boom .4s forwards}
+.bub.no{animation:shake .45s}
+@keyframes bob{50%{transform:translateY(-16px)}}
+@keyframes boom{to{transform:scale(1.6);opacity:0}}
+.ask{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:10px;background:var(--w);border:4px solid var(--ink);border-radius:24px;padding:8px 16px 8px 8px;box-shadow:0 6px 0 var(--ink);font-size:clamp(18px,1.8vw,28px)}
+.ask img.k{width:clamp(90px,17vh,170px);height:clamp(90px,17vh,170px)}
+.ask .en{font-size:1.3em}
+</style>
+<section class="scr" id="sight">
+  <h2>사이트워드 버블 팡!</h2>
+  <p class="sub">켈리콩이 부르는 단어를 찾아요. 찾았으면 다 같이 손가락으로 "팡!"</p>
+  <div class="card field" id="sField">
+    <div class="ask"><img class="k" src="assets/kelly_read.gif" alt="책 읽자~ 켈리콩"><div>Find <span class="en veil" id="sTarget">the</span></div></div>
+  </div>
+  <div class="ctrl">
+    <button class="go" id="sSay">단어 부르기 (Space)</button>
+    <button id="sShow">정답 글자 보이기</button>
+    <button id="sNew">새 버블 →</button>
+  </div>
+</section>
+
+<!-- PARTY -->
+<style>
+#party{align-items:center;justify-content:center;text-align:center;gap:16px;background:var(--pk)}
+#party .trio{display:flex;gap:clamp(10px,2vw,30px);align-items:flex-end;justify-content:center;flex-wrap:wrap}
+#party img.k{width:clamp(150px,24vh,300px);height:clamp(150px,24vh,300px);border-width:5px;box-shadow:0 8px 0 var(--ink)}
+#party img.k.mid{width:clamp(200px,34vh,400px);height:clamp(200px,34vh,400px)}
+#party h2{font-size:clamp(44px,7vw,110px);color:var(--w);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:0 8px 0 var(--ink)}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style>
+<section class="scr" id="party">
+  <div class="trio"><img class="k" src="assets/kelly_clap.gif" alt="짝짝짝 켈리콩"><img class="k mid" src="assets/kelly_100.gif" alt="100점 켈리콩"><img class="k" src="assets/kelly_best.gif" alt="최고야 켈리콩"></div>
+  <h2>미션 성공!</h2>
+  <p class="sub">우리 반 모두가 한 팀으로 별을 다 모았어요. 서로 하이파이브!</p>
+  <div class="ctrl" style="margin-top:10px"><button id="again2">새 미션 시작</button><button class="go" id="bye">마무리 인사</button></div>
+</section>
+
+<!-- BYE -->
+<style>
+#byeS{align-items:center;justify-content:center;text-align:center;gap:14px}
+#byeS img.k{width:clamp(220px,40vh,440px);height:clamp(220px,40vh,440px);border-width:6px;box-shadow:0 10px 0 var(--ink)}
+#byeS h2{font-size:clamp(40px,6vw,90px)}
+</style>
+<section class="scr" id="byeS">
+  <img class="k" src="assets/kelly_seeyou.gif" alt="내일 봐~ 켈리콩">
+  <h2 class="en">See you next Friday!</h2>
+  <p class="sub">오늘 배운 소리, 집에서 연습북으로 한 번 더 써 봐요.</p>
+  <div class="ctrl" style="margin-top:6px"><button id="byeHome">처음 화면</button></div>
+</section>
+</main>
+
+<!-- reaction overlay + settings -->
+<style>
+#react{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#1d1a1f99;z-index:8}
+#react.on{display:flex}
+#react img{width:min(60vh,80vw);height:min(60vh,80vw);border:8px solid var(--ink);border-radius:50%;background:var(--w);box-shadow:0 14px 0 var(--ink);animation:zoom .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes zoom{from{transform:scale(.3) rotate(-12deg)}}
+#set{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#1d1a1fb3;z-index:10;padding:16px}
+#set.on{display:flex}
+#set .card{width:min(980px,100%);max-height:100%;overflow:auto;padding:clamp(16px,2.4vw,30px)}
+#set h3{font-weight:400;font-size:clamp(24px,2.6vw,38px);margin:0 0 6px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin:14px 0}
+.chips button{font-family:var(--en);font-weight:700;font-size:28px;padding:.15em 0;box-shadow:0 3px 0 var(--ink);background:#eee;opacity:.55}
+.chips button.on{background:var(--y);opacity:1}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+.pre button{font-size:17px;padding:.3em .8em;box-shadow:0 3px 0 var(--ink)}
+.goalrow{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.goalrow input{font:inherit;font-size:20px;width:90px;padding:.3em .5em;border:3px solid var(--ink);border-radius:12px}
+</style>
+<div id="react"><img alt="" id="reactImg"></div>
+<div id="set" role="dialog" aria-modal="true" aria-labelledby="setT">
+  <div class="card">
+    <h3 id="setT">이번 주 글자 고르기</h3>
+    <p style="margin:0">고른 글자로만 퍼레이드, 첫소리 탐정, 짝꿍 찾기, 소리 기차 문제가 나와요.</p>
+    <div class="pre" id="pre"></div>
+    <div class="chips" id="chips"></div>
+    <div class="goalrow">미션 별 목표 <input type="number" id="goal" min="5" max="60" value="20"> 개 <button id="resetStars">별 0개로 리셋</button><button class="go" id="setOk" style="margin-left:auto;background:var(--pk)">완료</button></div>
+  </div>
+</div>
+<canvas id="conf"></canvas>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const L=[
+['a','apple','🍎','ant','🐜','애','æ',''],['b','ball','⚽','banana','🍌','브','b','입술을 붙였다가 팡!'],['c','cat','🐱','car','🚗','크','k',''],
+['d','dog','🐶','duck','🦆','드','d',''],['e','egg','🥚','elephant','🐘','에','ɛ',''],['f','fish','🐟','frog','🐸','프','f','윗니로 아랫입술을 살짝 물고 바람 후~'],
+['g','goat','🐐','grapes','🍇','그','g',''],['h','hat','🎩','horse','🐴','흐','h','손바닥에 입김 하~'],['i','insect','🐞','inch','📏','이','ɪ','짧게 "이"'],
+['j','juice','🧃','jeans','👖','쥐','dʒ',''],['k','key','🔑','kangaroo','🦘','크','k','c와 같은 소리!'],['l','lion','🦁','lemon','🍋','을','l','혀끝을 윗니 뒤에 대요'],
+['m','moon','🌙','monkey','🐵','음','m','입을 다물고 음~'],['n','nose','👃','nut','🥜','은','n',''],['o','octopus','🐙','ox','🐂','아','ɒ','입을 동그랗게 "아"'],
+['p','pig','🐷','pizza','🍕','프','p','입술 팡! 바람이 나와요'],['q','queen','👸','question','❓','쿠','kw','q는 늘 u와 함께 qu'],['r','rabbit','🐰','robot','🤖','르','r','혀를 동그랗게 말아요'],
+['s','sun','☀️','snake','🐍','스','s','뱀처럼 스~'],['t','tiger','🐯','tomato','🍅','트','t',''],['u','umbrella','☂️','up','⬆️','어','ʌ',''],
+['v','van','🚐','violin','🎻','브','v','윗니로 아랫입술을 물고 부르르'],['w','watermelon','🍉','whale','🐳','워','w','입을 쭉 내밀어요'],['x','fox','🦊','box','📦','크스','ks','x는 단어 끝에서 "크스"'],
+['y','yo-yo','🪀','yarn','🧶','이','j',''],['z','zebra','🦓','zero','0️⃣','즈','z','벌처럼 즈~']
+].map(a=>({l:a[0],w:a[1],e:a[2],w2:a[3],e2:a[4],k:a[5],p:a[6],t:a[7]}));
+const CVC=[['cat','🐱'],['bat','🦇'],['hat','🎩'],['rat','🐀'],['map','🗺️'],['van','🚐'],['can','🥫'],['pan','🍳'],['bag','👜'],['nap','😴'],['tap','🚰'],['ant','🐜'],['cap','🧢'],
+['bed','🛏️'],['hen','🐔'],['ten','🔟'],['pen','🖊️'],['net','🥅'],['web','🕸️'],['leg','🦵'],['jet','✈️'],
+['pig','🐷'],['pin','📌'],['six','6️⃣'],['lip','👄'],['kid','🧒'],['sip','🥤'],['sit','🪑'],
+['dog','🐶'],['log','🪵'],['box','📦'],['fox','🦊'],['hot','🔥'],
+['sun','☀️'],['bus','🚌'],['cup','☕'],['bug','🐛'],['hug','🤗'],['nut','🥜'],['tub','🛁']];
+const SW=['I','a','the','is','see','can','like','and','to','my','go','we','me','it','in','look','up','you','he','she'];
+const PRE=[['1주차 s a t p i n','satpin'],['2주차 c k e h r m d','ckehrmd'],['3주차 g o u l f b','goulfb'],['4주차 j z w v y x q','jzwvyxq'],['A–Z 전체','abcdefghijklmnopqrstuvwxyz']];
+const PRAISE=['clap','genius','best','pat','goodjob','fighting'];
+const TRY=['again','youcan'];
+const VOW='aeiou';
+const store={get(k,d){try{const v=localStorage.getItem('kfun_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('kfun_'+k,JSON.stringify(v))}catch(e){}}};
+
+let sel=store.get('sel','satpin');
+let stars=store.get('stars',0), goal=store.get('goal',20);
+const letters=()=>L.filter(x=>sel.includes(x.l));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* sound */
+let ac;
+function tone(fs,d=.12,type='triangle'){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();let t=ac.currentTime;fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*d);g.gain.exponentialRampToValueAtTime(.25,t+i*d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*d+d*1.6);o.connect(g).connect(ac.destination);o.start(t+i*d);o.stop(t+i*d+d*1.8)})}catch(e){}}
+const ding=()=>tone([660,880,1320],.11),boing=()=>tone([300,220],.16,'sine'),chime=()=>tone([523,659,784,1047,1319],.12);
+let voice=null;
+function pickVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en-US/i.test(v.lang)&&/Samantha|Google US|Aria|Jenny/i.test(v.name))||vs.find(v=>/en-US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function speak(t,rate=.8){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+
+/* reactions + stars */
+let rt;
+function react(name,ms=1700){const r=$('#react');$('#reactImg').src='assets/kelly_'+name+'.gif';r.classList.add('on');clearTimeout(rt);rt=setTimeout(()=>r.classList.remove('on'),ms)}
+$('#react').onclick=()=>$('#react').classList.remove('on');
+function drawMeter(){$('#fill').style.width=Math.min(100,stars/goal*100)+'%';$('#cnt').textContent='별 '+stars+' / '+goal;$('#goalTxt').textContent=goal}
+function addStar(n=1){stars+=n;store.set('stars',stars);drawMeter();if(stars>=goal){setTimeout(party,900)}}
+function good(){ding();react(PRAISE[Math.random()*PRAISE.length|0]);addStar()}
+function oops(){boing();react(TRY[Math.random()*TRY.length|0],1400)}
+function party(){show('party');chime();confetti()}
+
+/* screens */
+const GAMES=[
+['parade','소리 퍼레이드','kelly_focus','글자를 보고 소리와 단어를 다 같이 외쳐요','10분'],
+['detective','첫소리 탐정','kelly_letssee','그림을 보고 첫소리 글자를 찾아요','10분'],
+['blend','소리 기차','kelly_genius','소리를 하나씩 내고 이어 붙여 단어를 읽어요','10분'],
+['match','짝꿍 찾기','kelly_pat','대문자와 소문자 짝꿍 카드를 찾아요','10분'],
+['sight','버블 팡!','kelly_read','켈리콩이 부르는 사이트워드를 찾아요','10분']];
+$('#games').innerHTML=GAMES.map((g,i)=>`<button class="g card" data-go="${g[0]}"><img class="k" src="assets/${g[2]}.gif" alt=""><span class="n">${i+1}. ${g[1]}</span><span class="d">${g[3]}</span><span class="t">${g[4]}</span></button>`).join('');
+let cur='home';
+const INIT={parade:()=>pRender(),detective:()=>dNew(),blend:()=>bNew(),match:()=>mNew(),sight:()=>sNew()};
+function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));cur=id;$('main').scrollTop=0;if(INIT[id])INIT[id]()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
+$('#goHome').onclick=()=>show('home');$('#byeHome').onclick=()=>show('home');$('#bye').onclick=()=>show('byeS');
+$('#again2').onclick=()=>{stars=0;store.set('stars',0);drawMeter();show('home')};
+$('#plus').onclick=()=>good();
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+function renderToday(){$('#today').innerHTML='이번 주 글자 '+letters().map(x=>`<span class="ch">${x.l.toUpperCase()}${x.l}</span>`).join('')}
+
+/* 1 parade */
+let pi=0,pOpen=false;
+function pRender(){const ls=letters();pi=(pi+ls.length)%ls.length;const x=ls[pi];pOpen=false;
+$('#pBig').innerHTML=`<span>${x.l.toUpperCase()}</span><span class="lo">${x.l}</span>`;
+$('#pReveal').classList.add('veil');$('#pPic').textContent=x.e;
+$('#pSay').innerHTML=`<span class="en">/${esc(x.p)}/</span> ${esc(x.k)} · <span class="en">${esc(x.w)}</span>`;
+$('#pTip').textContent=x.t||(x.l.toUpperCase()+' says /'+x.p+'/!');
+$('#pDots').innerHTML=ls.map((_,i)=>`<i class="${i===pi?'on':''}"></i>`).join('')}
+function pShow(){const x=letters()[pi];$('#pReveal').classList.remove('veil');if(!pOpen){pOpen=true;speak(x.w)}else speak(x.w)}
+$('#pShow').onclick=pShow;$('#pSpeak').onclick=()=>speak(letters()[pi].w);
+$('#pNext').onclick=()=>{pi++;pRender()};$('#pPrev').onclick=()=>{pi--;pRender()};$('#pStar').onclick=good;
+
+/* 2 detective */
+let dAns,dUp=false,dItem,dLast='';
+function dNew(){let ls=letters().filter(x=>x.l!=='x');if(!ls.length)ls=L.filter(x=>x.l!=='x');
+const x=ls[Math.random()*ls.length|0];const two=Math.random()<.5;dItem=two?{w:x.w2,e:x.e2}:{w:x.w,e:x.e};
+if(dItem.w===dLast&&ls.length>1)return dNew();dLast=dItem.w;dAns=x.l;
+let pool=letters().filter(y=>y.l!==x.l&&y.l!=='x').map(y=>y.l);if(pool.length<2)pool=L.filter(y=>y.l!==x.l&&y.l!=='x').map(y=>y.l);
+const ch=shuf([x.l,...shuf(pool).slice(0,2)]);
+$('#dPic').textContent=dItem.e;$('#dWord').textContent='';
+$('#dOpts').innerHTML=ch.map(c=>`<button data-l="${c}">${dUp?c.toUpperCase():c}</button>`).join('');
+setTimeout(()=>speak(dItem.w),300)}
+$('#dOpts').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('no'))return;
+if(b.dataset.l===dAns){b.classList.add('ok');$('#dWord').textContent=dItem.w;speak(dItem.w);good()}else{b.classList.add('no');oops()}};
+$('#dSpeak').onclick=()=>speak(dItem.w);$('#dNext').onclick=dNew;
+$('#dCase').onclick=()=>{dUp=!dUp;$('#dCase').textContent=dUp?'소문자로 보기':'대문자로 보기';document.querySelectorAll('#dOpts button').forEach(b=>b.textContent=dUp?b.dataset.l.toUpperCase():b.dataset.l)};
+
+/* 3 blend */
+let bw,bMerged=false,bOrder=[];
+function bPool(){const ok=CVC.filter(([w])=>[...w].every(c=>sel.includes(c)));return ok.length>=3?[ok,false]:[CVC,true]}
+function bNew(){const [pool,all]=bPool();if(!bOrder.length)bOrder=shuf(pool);bw=bOrder.pop();bMerged=false;
+$('#bNote').textContent=all?'고른 글자로 만들 수 있는 단어가 적어서 전체 단어에서 나와요.':'';
+$('#train').className='train';
+$('#train').innerHTML=`<div class="eng"><img class="k" src="assets/kelly_genius.gif" alt="켈리콩 기관사"></div>`+[...bw[0]].map(c=>`<div class="car${VOW.includes(c)?' v':''}" role="button" tabindex="0">${c}</div>`).join('');
+$('#bReveal').classList.add('veil');$('#bPic').textContent=bw[1];$('#bWord').textContent=bw[0]}
+$('#train').onclick=e=>{const c=e.target.closest('.car');if(!c||bMerged)return;c.classList.add('lit');tone([520+[...c.parentNode.children].indexOf(c)*120],.1);setTimeout(()=>c.classList.remove('lit'),900)};
+function bMerge(){if(bMerged){speak(bw[0]);return}bMerged=true;$('#train').classList.add('merged');tone([392,523,659],.09);
+setTimeout(()=>{$('#bReveal').classList.remove('veil');speak(bw[0],.7)},650)}
+$('#bMerge').onclick=bMerge;$('#bSlow').onclick=()=>speak(bw[0],.45);$('#bStar').onclick=good;$('#bNext').onclick=()=>{if(!bOrder.length)bOrder=[];bNew()};
+
+/* 4 match */
+let mOpen=[],mLock=false,mLeft=0;
+function mNew(){let ls=shuf(letters());if(ls.length<6)ls=ls.concat(shuf(L.filter(x=>!sel.includes(x.l))).slice(0,6-ls.length));ls=ls.slice(0,6);
+const cards=shuf(ls.flatMap(x=>[{l:x.l,s:x.l.toUpperCase(),up:1},{l:x.l,s:x.l,up:0}]));mLeft=6;mOpen=[];mLock=false;
+$('#mGrid').innerHTML=cards.map((c,i)=>`<button class="mc${c.up?' up':''}" data-l="${c.l}" aria-label="카드 ${i+1}"><div class="in"><div class="fa"><img class="k" src="assets/kelly_hello.gif" alt=""><span>${i+1}</span></div><div class="ba">${c.s}</div></div></button>`).join('')}
+$('#mGrid').onclick=e=>{const c=e.target.closest('.mc');if(!c||mLock||c.classList.contains('open'))return;c.classList.add('open');tone([600],.08);mOpen.push(c);
+if(mOpen.length===2){mLock=true;const [a,b]=mOpen;
+if(a.dataset.l===b.dataset.l){setTimeout(()=>{a.classList.add('done');b.classList.add('done');speak(a.dataset.l.toUpperCase()+'. '+L.find(x=>x.l===a.dataset.l).w);good();mOpen=[];mLock=false;if(--mLeft===0)setTimeout(()=>react('100',2200),1900)},450)}
+else setTimeout(()=>{boing();a.classList.remove('open');b.classList.remove('open');mOpen=[];mLock=false},1300)}};
+$('#mNew').onclick=mNew;
+
+/* 5 sight */
+let sT;
+function sNew(){const f=$('#sField');f.querySelectorAll('.bub').forEach(b=>b.remove());const ws=shuf(SW).slice(0,7);sT=ws[Math.random()*ws.length|0];
+$('#sTarget').textContent=sT;$('#sTarget').classList.add('veil');
+const spots=shuf([[3,3],[25,5],[47,2],[70,4],[13,36],[36,38],[58,35],[80,37],[3,68],[25,70],[47,67]]).slice(0,ws.length);
+ws.forEach((w,i)=>{const b=document.createElement('button');b.className='bub';b.textContent=w;b.dataset.w=w;b.style.left='min('+spots[i][0]+'%, calc(100% - 22vh))';b.style.top='min('+spots[i][1]+'%, calc(100% - 24vh))';f.appendChild(b)})}
+function sSay(){speak('Find... '+sT+'. '+sT+'!',.75)}
+$('#sField').onclick=e=>{const b=e.target.closest('.bub');if(!b||b.classList.contains('popd'))return;
+if(b.dataset.w===sT){b.classList.add('popd');$('#sTarget').classList.remove('veil');tone([900,1400],.06,'square');good();
+setTimeout(()=>{const rest=[...document.querySelectorAll('.bub:not(.popd)')].map(x=>x.dataset.w);if(rest.length>=3){sT=rest[Math.random()*rest.length|0];$('#sTarget').textContent=sT;$('#sTarget').classList.add('veil')}else sNew()},1900)}
+else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');oops()}};
+$('#sSay').onclick=sSay;$('#sShow').onclick=()=>$('#sTarget').classList.remove('veil');$('#sNew').onclick=sNew;
+
+/* settings */
+function drawSet(){$('#chips').innerHTML=L.map(x=>`<button class="${sel.includes(x.l)?'on':''}" data-c="${x.l}">${x.l}</button>`).join('');$('#goal').value=goal}
+$('#pre').innerHTML=PRE.map(p=>`<button data-p="${p[1]}">${p[0]}</button>`).join('');
+$('#pre').onclick=e=>{const b=e.target.closest('button');if(b){sel=b.dataset.p;drawSet()}};
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;if(sel.includes(c)){if(sel.length>1)sel=sel.replace(c,'')}else sel=[...sel+c].sort().join('');drawSet()};
+$('#setBtn').onclick=()=>{drawSet();$('#set').classList.add('on')};
+$('#resetStars').onclick=()=>{stars=0;store.set('stars',0);drawMeter()};
+$('#setOk').onclick=()=>{goal=Math.max(5,Math.min(60,parseInt($('#goal').value)||20));store.set('goal',goal);store.set('sel',sel);bOrder=[];pi=0;drawMeter();renderToday();$('#set').classList.remove('on');if(INIT[cur])INIT[cur]()};
+
+/* keys */
+document.addEventListener('keydown',e=>{if($('#set').classList.contains('on')){if(e.key==='Escape')$('#set').classList.remove('on');return}
+const k=e.key.toLowerCase();
+if(k==='s'){good();return}if(k==='w'){oops();return}if(k==='h'){show('home');return}if(k==='f'){$('#fs').click();return}
+if(e.key===' '){e.preventDefault();({parade:pShow,blend:bMerge,sight:sSay})[cur]?.()}
+if(e.key==='ArrowRight'){({parade:()=>{pi++;pRender()},detective:dNew,blend:bNew,match:mNew,sight:sNew})[cur]?.()}
+if(e.key==='ArrowLeft'&&cur==='parade'){pi--;pRender()}});
+
+/* confetti */
+function confetti(){const c=$('#conf'),x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+const col=['#ff7aa8','#ffe45c','#8be3a6','#bfe8ff','#1d1a1f','#fff'];const ps=Array.from({length:180},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,v:2+Math.random()*4,r:Math.random()*6,w:8+Math.random()*10,c:col[Math.random()*6|0],s:Math.random()*.2-.1}));
+let n=0;(function f(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.x+=Math.sin((p.y+p.r*40)/40)*1.4;p.r+=p.s;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);x.restore()});if(++n<320)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})()}
+
+drawMeter();renderToday();
+}
+</script>
+</body>
+</html>
