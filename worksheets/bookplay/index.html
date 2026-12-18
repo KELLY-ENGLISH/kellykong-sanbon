@@ -147,6 +147,12 @@ h2{font-weight:400;font-size:clamp(26px,3.6vw,54px);margin:0;line-height:1.05}
 @keyframes pop{50%{transform:scale(1.12)}}
 @keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
 @media(max-width:760px){#detective .stage{grid-template-columns:1fr}}
+.dcount{font-family:var(--en);font-weight:700;font-size:clamp(18px,2.4vh,28px);background:var(--w);border:4px solid var(--ink);border-radius:999px;padding:.2em .8em;margin-right:auto}
+.dend{display:none;flex:1;align-items:center;justify-content:center;gap:clamp(16px,3vw,48px);text-align:left}
+.dend .k{width:clamp(160px,30vh,320px);border-radius:50%;border:5px solid var(--ink);background:var(--w)}
+.dend h3{font-size:clamp(30px,5vh,56px);margin:0 0 .3em}.dend p{font-size:clamp(18px,2.6vh,28px);margin:0 0 1em}
+.dend .ctrl{justify-content:flex-start}
+#detective.fin .stage,#detective.fin #dCtrl{display:none}#detective.fin .dend{display:flex}
 </style>
 <section class="scr" id="detective">
   <h2>첫소리 탐정</h2>
@@ -155,7 +161,14 @@ h2{font-weight:400;font-size:clamp(26px,3.6vw,54px);margin:0;line-height:1.05}
     <div class="card q"><img class="k" src="assets/kelly_letssee.gif" alt="어디 보자~ 켈리콩"><div class="pic" id="dPic"></div><div class="w" id="dWord"></div></div>
     <div class="opts" id="dOpts"></div>
   </div>
-  <div class="ctrl">
+  <div class="dend" id="dEnd">
+    <img class="k" src="assets/kelly_100.gif" alt="100점 켈리콩">
+    <div><h3 id="dEndT">7문제 끝! 첫소리 탐정 성공!</h3>
+    <p>이제 다음 단원으로 넘어가요. 소리 기차에서 소리를 이어 붙여 단어를 읽어 봐요!</p>
+    <div class="ctrl"><button id="dAgain">새 단어로 한 번 더</button><button class="go" id="dToBlend">다음 단원: 소리 기차 →</button></div></div>
+  </div>
+  <div class="ctrl" id="dCtrl">
+    <span class="dcount" id="dCount"></span>
     <button id="dSpeak">단어 듣기</button>
     <button id="dCase">대문자로 보기</button>
     <button class="go" id="dNext">다음 문제 →</button>
@@ -375,7 +388,7 @@ const GAMES=[
 ['sight','버블 팡!','kelly_read','켈리콩이 부르는 사이트워드를 찾아요','10분']];
 $('#games').innerHTML=GAMES.map((g,i)=>`<button class="g card" data-go="${g[0]}"><img class="k" src="assets/${g[2]}.gif" alt=""><span class="n">${i+1}. ${g[1]}</span><span class="d">${g[3]}</span><span class="t">${g[4]}</span></button>`).join('');
 let cur='home';
-const INIT={parade:()=>pRender(),detective:()=>dNew(),blend:()=>bNew(),match:()=>mNew(),sight:()=>sNew()};
+const INIT={parade:()=>pRender(),detective:()=>dStart(),blend:()=>bNew(),match:()=>mNew(),sight:()=>sNew()};
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));cur=id;$('main').scrollTop=0;if(INIT[id])INIT[id]()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
 $('#goHome').onclick=()=>show('home');$('#byeHome').onclick=()=>show('home');$('#bye').onclick=()=>show('byeS');
@@ -400,10 +413,17 @@ $('#pShow').onclick=pShow;$('#pSpeak').onclick=()=>speak(letters()[pi].w);
 $('#pNext').onclick=()=>{pi++;pRender()};$('#pPrev').onclick=()=>{pi--;pRender()};$('#pStar').onclick=good;
 
 /* 2 detective */
-let dAns,dUp=false,dItem,dLast='';
-function dNew(){let ls=letters().filter(x=>x.l!=='x');if(!ls.length)ls=L.filter(x=>x.l!=='x');
-const x=ls[Math.random()*ls.length|0];const two=Math.random()<.5;dItem=two?{w:x.w2,e:x.e2}:{w:x.w,e:x.e};
-if(dItem.w===dLast&&ls.length>1)return dNew();dLast=dItem.w;dAns=x.l;
+/* 한 판 = 서로 다른 단어 7개. 고른 글자의 단어(글자마다 2개)를 글자가 번갈아 나오게 섞고, 모자라면 다른 글자 단어로 채워요. */
+let dAns,dUp=false,dItem,dRound=[],dQ=-1;const D_N=7;
+function dWords(ls){const g=shuf(ls.filter(x=>x.l!=='x')).map(x=>shuf([{l:x.l,w:x.w,e:x.e},{l:x.l,w:x.w2,e:x.e2}].filter(o=>o.w)));
+const out=[];for(let r=0;r<2;r++)g.forEach(a=>{if(a[r])out.push(a[r])});return out}
+function dStart(){$('#detective').classList.remove('fin');const sl=letters().map(x=>x.l);
+let r=dWords(letters());if(r.length<D_N)r=r.concat(shuf(dWords(L.filter(x=>!sl.includes(x.l)))));
+const seen=new Set();dRound=r.filter(o=>!seen.has(o.w)&&seen.add(o.w)).slice(0,D_N);dQ=-1;dNew()}
+function dFinish(){$('#detective').classList.add('fin');$('#dEndT').textContent=dRound.length+'문제 끝! 첫소리 탐정 성공!';try{confetti()}catch(e){}react('100',2200)}
+function dNew(){if($('#detective').classList.contains('fin'))return;if(dQ>=dRound.length-1){dFinish();return}
+dQ++;const o=dRound[dQ],x=L.find(y=>y.l===o.l);dItem={w:o.w,e:o.e};dAns=o.l;
+$('#dCount').textContent=(dQ+1)+' / '+dRound.length;$('#dNext').textContent=dQ===dRound.length-1?'끝내기 ★':'다음 문제 →';
 let pool=letters().filter(y=>y.l!==x.l&&y.l!=='x').map(y=>y.l);if(pool.length<2)pool=L.filter(y=>y.l!==x.l&&y.l!=='x').map(y=>y.l);
 const ch=shuf([x.l,...shuf(pool).slice(0,2)]);
 $('#dPic').textContent=dItem.e;$('#dWord').textContent='';
@@ -411,7 +431,7 @@ $('#dOpts').innerHTML=ch.map(c=>`<button data-l="${c}">${dUp?c.toUpperCase():c}<
 setTimeout(()=>speak(dItem.w),300)}
 $('#dOpts').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('no'))return;
 if(b.dataset.l===dAns){b.classList.add('ok');$('#dWord').textContent=dItem.w;speak(dItem.w);good()}else{b.classList.add('no');oops()}};
-$('#dSpeak').onclick=()=>speak(dItem.w);$('#dNext').onclick=dNew;
+$('#dSpeak').onclick=()=>speak(dItem.w);$('#dNext').onclick=dNew;$('#dAgain').onclick=dStart;$('#dToBlend').onclick=()=>show('blend');
 $('#dCase').onclick=()=>{dUp=!dUp;$('#dCase').textContent=dUp?'소문자로 보기':'대문자로 보기';document.querySelectorAll('#dOpts button').forEach(b=>b.textContent=dUp?b.dataset.l.toUpperCase():b.dataset.l)};
 
 /* 3 blend */
@@ -449,15 +469,17 @@ else setTimeout(()=>{boing();a.classList.remove('open');b.classList.remove('open
 $('#mNew').onclick=mNew;
 
 /* 5 sight */
-let sT;
-function sNew(){const f=$('#sField');f.querySelectorAll('.bub').forEach(b=>b.remove());const ws=shuf(SW).slice(0,7);sT=ws[Math.random()*ws.length|0];
+/* 목표 단어(sT)가 바뀌면 바로 새 단어를 불러 줘요. 바뀌는 사이에는 버블을 눌러도 무시해요. */
+let sT,sWait=false,sTm;
+function sNew(){clearTimeout(sTm);sWait=false;const f=$('#sField');f.querySelectorAll('.bub').forEach(b=>b.remove());const ws=shuf(SW).slice(0,7);sT=ws[Math.random()*ws.length|0];
 $('#sTarget').textContent=sT;$('#sTarget').classList.add('veil');
 const spots=shuf([[3,3],[25,5],[47,2],[70,4],[13,36],[36,38],[58,35],[80,37],[3,68],[25,70],[47,67]]).slice(0,ws.length);
-ws.forEach((w,i)=>{const b=document.createElement('button');b.className='bub';b.textContent=w;b.dataset.w=w;b.style.left='min('+spots[i][0]+'%, calc(100% - 22vh))';b.style.top='min('+spots[i][1]+'%, calc(100% - 24vh))';f.appendChild(b)})}
-function sSay(){speak('Find... '+sT+'. '+sT+'!',.75)}
-$('#sField').onclick=e=>{const b=e.target.closest('.bub');if(!b||b.classList.contains('popd'))return;
-if(b.dataset.w===sT){b.classList.add('popd');$('#sTarget').classList.remove('veil');tone([900,1400],.06,'square');good();
-setTimeout(()=>{const rest=[...document.querySelectorAll('.bub:not(.popd)')].map(x=>x.dataset.w);if(rest.length>=3){sT=rest[Math.random()*rest.length|0];$('#sTarget').textContent=sT;$('#sTarget').classList.add('veil')}else sNew()},1900)}
+ws.forEach((w,i)=>{const b=document.createElement('button');b.className='bub';b.textContent=w;b.dataset.w=w;b.style.left='min('+spots[i][0]+'%, calc(100% - 22vh))';b.style.top='min('+spots[i][1]+'%, calc(100% - 24vh))';f.appendChild(b)});if(cur==='sight')sTm=setTimeout(sSay,700)}
+const sVoice=w=>w==='I'?'eye':w;
+function sSay(){if(!sT)return;const v=sVoice(sT);speak('Find... '+v+'. '+v+'!',.75)}
+$('#sField').onclick=e=>{const b=e.target.closest('.bub');if(!b||sWait||b.classList.contains('popd'))return;
+if(b.dataset.w===sT){sWait=true;b.classList.add('popd');$('#sTarget').classList.remove('veil');tone([900,1400],.06,'square');good();
+sTm=setTimeout(()=>{const rest=[...document.querySelectorAll('.bub:not(.popd)')].map(x=>x.dataset.w);if(rest.length>=3){sT=rest[Math.random()*rest.length|0];$('#sTarget').textContent=sT;$('#sTarget').classList.add('veil');sWait=false;sSay()}else sNew()},1900)}
 else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');oops()}};
 $('#sSay').onclick=sSay;$('#sShow').onclick=()=>$('#sTarget').classList.remove('veil');$('#sNew').onclick=sNew;
 
