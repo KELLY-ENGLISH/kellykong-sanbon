@@ -347,7 +347,14 @@ const ding=()=>tone([660,880,1320],.11),boing=()=>tone([300,220],.16,'sine'),chi
 let voice=null;
 function pickVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en-US/i.test(v.lang)&&/Samantha|Google US|Aria|Jenny/i.test(v.name))||vs.find(v=>/en-US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-function speak(t,rate=.8){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
+/* 글자 소리(음가) 파일: assets/ph/a.mp3 ~ z.mp3 */
+const PH={};'abcdefghijklmnopqrstuvwxyz'.split('').forEach(c=>{const a=new Audio('assets/ph/'+c+'.mp3');a.preload='auto';PH[c]=a});
+let bRun=0;
+/* 음가 한 번 재생, 끝나면 cb */
+function phPlay(c,cb){const a=PH[c];let done=false;const fin=()=>{if(done)return;done=true;cb&&cb()};
+if(!a){setTimeout(fin,300);return}try{speechSynthesis.cancel();a.pause();a.currentTime=0}catch(e){}
+a.onended=fin;setTimeout(fin,1600);a.play().catch(fin)}
+function speak(t,rate=.8){bRun++;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;if(voice)u.voice=voice;speechSynthesis.speak(u)}catch(e){}}
 
 /* reactions + stars */
 let rt;
@@ -379,13 +386,16 @@ function renderToday(){$('#today').innerHTML='이번 주 글자 '+letters().map(
 
 /* 1 parade */
 let pi=0,pOpen=false;
-function pRender(){const ls=letters();pi=(pi+ls.length)%ls.length;const x=ls[pi];pOpen=false;
+function pRender(){bRun++;const ls=letters();pi=(pi+ls.length)%ls.length;const x=ls[pi];pOpen=false;
 $('#pBig').innerHTML=`<span>${x.l.toUpperCase()}</span><span class="lo">${x.l}</span>`;
 $('#pReveal').classList.add('veil');$('#pPic').textContent=x.e;
 $('#pSay').innerHTML=`<span class="en">/${esc(x.p)}/</span> ${esc(x.k)} · <span class="en">${esc(x.w)}</span>`;
 $('#pTip').textContent=x.t||(x.l.toUpperCase()+' says /'+x.p+'/!');
 $('#pDots').innerHTML=ls.map((_,i)=>`<i class="${i===pi?'on':''}"></i>`).join('')}
-function pShow(){const x=letters()[pi];$('#pReveal').classList.remove('veil');if(!pOpen){pOpen=true;speak(x.w)}else speak(x.w)}
+/* 소리 공개: "A says /æ/, /æ/, apple!" 순서로 음가 두 번 → 단어 */
+function pShow(){const x=letters()[pi];$('#pReveal').classList.remove('veil');pOpen=true;
+const my=++bRun,c=x.l.toLowerCase();
+phPlay(c,()=>{if(my!==bRun)return;setTimeout(()=>{if(my!==bRun)return;phPlay(c,()=>{if(my!==bRun)return;setTimeout(()=>{if(my===bRun)speak(x.w)},500)})},450)})}
 $('#pShow').onclick=pShow;$('#pSpeak').onclick=()=>speak(letters()[pi].w);
 $('#pNext').onclick=()=>{pi++;pRender()};$('#pPrev').onclick=()=>{pi--;pRender()};$('#pStar').onclick=good;
 
@@ -414,8 +424,6 @@ $('#train').innerHTML=`<div class="eng"><img class="k" src="assets/kelly_genius.
 $('#bReveal').classList.add('veil');$('#bPic').textContent=bw[1];$('#bWord').textContent=bw[0]}
 $('#train').onclick=e=>{const c=e.target.closest('.car');if(!c||bMerged)return;c.classList.add('lit');tone([520+[...c.parentNode.children].indexOf(c)*120],.1);setTimeout(()=>c.classList.remove('lit'),900)};
 /* 음가별로 듣기: 칸마다 글자 소리(음가)를 하나씩 들려줘요. 소리 파일은 assets/ph/a.mp3 ~ z.mp3 */
-const PH={};'abcdefghijklmnopqrstuvwxyz'.split('').forEach(c=>{const a=new Audio('assets/ph/'+c+'.mp3');a.preload='auto';PH[c]=a});
-let bRun=0;
 function bPhon(){try{speechSynthesis.cancel()}catch(e){}
 const my=++bRun,cars=[...document.querySelectorAll('#train .car')],ls=[...bw[0]];
 const lit=i=>cars.forEach((c,k)=>c.classList.toggle('lit',k===i));
