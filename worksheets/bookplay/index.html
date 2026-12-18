@@ -190,7 +190,7 @@ h2{font-weight:400;font-size:clamp(26px,3.6vw,54px);margin:0;line-height:1.05}
     <div class="reveal veil" id="bReveal"><div class="pic" id="bPic"></div><div class="w" id="bWord"></div></div>
   </div>
   <div class="ctrl">
-    <button id="bSlow">천천히 듣기</button>
+    <button id="bSlow">음가별로 듣기</button>
     <button class="go" id="bMerge">슝~ 합치기! (Space)</button>
     <button class="star" id="bStar">읽었다! ★</button>
     <button id="bNext">다음 기차 →</button>
@@ -407,15 +407,27 @@ $('#dCase').onclick=()=>{dUp=!dUp;$('#dCase').textContent=dUp?'소문자로 보�
 /* 3 blend */
 let bw,bMerged=false,bOrder=[];
 function bPool(){const ok=CVC.filter(([w])=>[...w].every(c=>sel.includes(c)));return ok.length>=3?[ok,false]:[CVC,true]}
-function bNew(){const [pool,all]=bPool();if(!bOrder.length)bOrder=shuf(pool);bw=bOrder.pop();bMerged=false;
+function bNew(){bRun++;const [pool,all]=bPool();if(!bOrder.length)bOrder=shuf(pool);bw=bOrder.pop();bMerged=false;
 $('#bNote').textContent=all?'고른 글자로 만들 수 있는 단어가 적어서 전체 단어에서 나와요.':'';
 $('#train').className='train';
 $('#train').innerHTML=`<div class="eng"><img class="k" src="assets/kelly_genius.gif" alt="켈리콩 기관사"></div>`+[...bw[0]].map(c=>`<div class="car${VOW.includes(c)?' v':''}" role="button" tabindex="0">${c}</div>`).join('');
 $('#bReveal').classList.add('veil');$('#bPic').textContent=bw[1];$('#bWord').textContent=bw[0]}
 $('#train').onclick=e=>{const c=e.target.closest('.car');if(!c||bMerged)return;c.classList.add('lit');tone([520+[...c.parentNode.children].indexOf(c)*120],.1);setTimeout(()=>c.classList.remove('lit'),900)};
-function bMerge(){if(bMerged){speak(bw[0]);return}bMerged=true;$('#train').classList.add('merged');tone([392,523,659],.09);
+/* 음가별로 듣기: 칸마다 글자 소리(음가)를 하나씩 들려줘요. 소리 파일은 assets/ph/a.mp3 ~ z.mp3 */
+const PH={};'abcdefghijklmnopqrstuvwxyz'.split('').forEach(c=>{const a=new Audio('assets/ph/'+c+'.mp3');a.preload='auto';PH[c]=a});
+let bRun=0;
+function bPhon(){try{speechSynthesis.cancel()}catch(e){}
+const my=++bRun,cars=[...document.querySelectorAll('#train .car')],ls=[...bw[0]];
+const lit=i=>cars.forEach((c,k)=>c.classList.toggle('lit',k===i));
+const step=i=>{if(my!==bRun)return;if(i>=ls.length){lit(-1);return}lit(i);
+const a=PH[ls[i]];if(!a){setTimeout(()=>step(i+1),700);return}
+try{a.pause();a.currentTime=0}catch(e){}
+let done=false;const next=()=>{if(done)return;done=true;setTimeout(()=>step(i+1),550)};
+a.onended=next;setTimeout(next,1600);a.play().catch(next)};
+step(0)}
+function bMerge(){bRun++;if(bMerged){speak(bw[0]);return}bMerged=true;$('#train').classList.add('merged');tone([392,523,659],.09);
 setTimeout(()=>{$('#bReveal').classList.remove('veil');speak(bw[0],.7)},650)}
-$('#bMerge').onclick=bMerge;$('#bSlow').onclick=()=>speak(bw[0],.45);$('#bStar').onclick=good;$('#bNext').onclick=()=>{if(!bOrder.length)bOrder=[];bNew()};
+$('#bMerge').onclick=bMerge;$('#bSlow').onclick=bPhon;$('#bStar').onclick=good;$('#bNext').onclick=()=>{if(!bOrder.length)bOrder=[];bNew()};
 
 /* 4 match */
 let mOpen=[],mLock=false,mLeft=0;
