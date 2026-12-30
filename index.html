@@ -843,8 +843,28 @@ dialog::backdrop{background:rgba(15,20,48,.86)}
 .gt-col p.gt-d{border:0;font-size:1.05rem;padding-bottom:8px}
 .gram-n{margin-top:14px;font-size:.9rem;color:var(--ink-soft)}
 .gram .btn{margin-top:16px}
+.fri-go{margin-top:22px}
+@media (max-width:860px){
+  .spr{padding:44px 0}
+  .spr-head{margin-bottom:18px}
+  .spr-sticker{display:none}
+  .spr h2{font-size:1.7rem;margin-top:12px}
+  .spr-lead{font-size:.95rem;margin-top:10px}
+  .fri{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:0 4px 12px;margin:0 -4px}
+  .fc{flex:0 0 78%;scroll-snap-align:start;padding:16px 16px 14px;border-radius:18px;box-shadow:4px 5px 0 var(--navy-deep)}
+  .fc-time b{font-size:1.7rem}
+  .fc-time::before{width:26px;height:26px;font-size:.8rem;vertical-align:4px;margin-right:6px}
+  .fc-lv{margin-top:8px;font-size:.78rem;padding:3px 10px}
+  .fc h3{margin-top:10px;font-size:1.3rem}
+  .fc h3 span{font-size:.9rem;margin-top:3px}
+  .fc-d{display:none}
+  .fc-tags{padding-top:10px}
+  .fc-tags li{font-size:.74rem;padding:2px 8px}
+  .fri-go{margin-top:14px}
+  .fri-go .btn{width:100%}
+}
 @media (max-width:1180px){.spr-sticker{right:0;top:-10px;width:130px}.spr-head{padding-right:150px}}
-@media (max-width:860px){.fri{grid-template-columns:minmax(0,1fr)}.fi-go{margin-left:0;width:100%}.spr-head{padding-right:0}.spr-sticker{position:static;display:block;width:110px;margin-top:18px}}
+@media (max-width:860px){.spr-head{padding-right:0}}
 @media (max-width:560px){.gram-t{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -956,29 +976,8 @@ dialog::backdrop{background:rgba(15,20,48,.86)}
       </article>
     </div>
 
-    <div class="fri-info">
-      <div><span>개강</span><b>1월 22일(금)</b></div>
-      <div><span>수업</span><b>주 1회 60분 · 12회</b></div>
-      <div class="fi-pr"><span>수강료</span><b>3개월 선결제 15만 원</b><small>1개월 5만 원</small></div>
-      <a class="btn btn-yellow fi-go" href="#contact" data-pick="cC5">금요특강 상담 신청</a>
-    </div>
+    <div class="fri-go"><a class="btn btn-navy" href="#contact" data-pick="cC5">금요특강 상담 신청</a></div>
 
-    <div class="gram">
-      <div class="gram-h">
-        <h3>정규 1차 문법반</h3>
-        <p>1월 18일 ~ 4월 14일 · 주 2회 40분 · 3개월 선결제 <b>20만 원</b> <small>(1개월 7만 원)</small></p>
-      </div>
-      <div class="gram-t">
-        <div class="gt-col"><p class="gt-d">월 · 수</p>
-          <p><b>3:30</b>생애첫 문법</p><p><b>4:30</b>STARTER</p><p><b>5:30</b>중1</p><p><b>6:30</b>중2</p>
-        </div>
-        <div class="gt-col"><p class="gt-d">화 · 목</p>
-          <p><b>4:00</b>STARTER</p><p><b>5:00</b>중1</p><p><b>6:00</b>중2</p><p><b>7:00</b>중3</p>
-        </div>
-      </div>
-      <p class="gram-n">문법반과 금요특강은 함께 들을 수 있습니다 · 교재는 따로 구매 · 신청 인원에 따라 반이 바뀔 수 있습니다</p>
-      <a class="btn btn-navy" href="#contact" data-pick="cC3">문법반 상담 신청</a>
-    </div>
   </div>
 </section>
 
