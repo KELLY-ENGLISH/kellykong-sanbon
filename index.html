@@ -801,6 +801,51 @@ dialog::backdrop{background:rgba(15,20,48,.86)}
   .fb,.book{animation:none}
   .spine,.btn,.toast{transition:none}
 }
+
+/* ---------- 2027 정규 1차 ---------- */
+.nav a.nav-new{color:var(--yellow)}
+.spr{background:var(--yellow);position:relative;overflow:hidden}
+.spr-head{position:relative;max-width:760px;margin-bottom:clamp(26px,4vw,44px)}
+.spr-badge{display:inline-block;background:var(--navy-deep);color:var(--yellow);font-weight:700;font-size:.92rem;padding:7px 16px;border-radius:999px}
+.spr h2{margin-top:16px;font-size:clamp(2rem,5.2vw,3.4rem);line-height:1.18;color:var(--navy-deep)}
+.spr-hl{background:linear-gradient(transparent 60%,#fff 60%)}
+.spr-lead{margin-top:16px;font-size:1.08rem;color:var(--navy-deep);max-width:52ch}
+.spr-sticker{position:absolute;right:-230px;top:-6px;width:200px;transform:rotate(6deg)}
+.spr-sticker img{width:100%;height:auto;border-radius:24px;border:3px solid var(--navy-deep);box-shadow:6px 7px 0 var(--navy-deep)}
+.fri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.fc{background:#fff;border:3px solid var(--navy-deep);border-radius:24px;padding:24px 24px 22px;box-shadow:7px 8px 0 var(--navy-deep);display:flex;flex-direction:column;position:relative}
+.fc-time{font-weight:700;font-size:1.05rem;color:var(--ink-soft)}
+.fc-time b{font-size:2.4rem;line-height:1;color:var(--navy-deep);margin-right:4px}
+.fc-time::before{content:"금";display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#ff4f8f;color:#fff;font-size:1rem;margin-right:10px;vertical-align:6px}
+.fc-lv{margin-top:12px;font-size:.9rem;font-weight:700;color:#fff;background:var(--navy);align-self:flex-start;padding:4px 12px;border-radius:999px}
+.fc h3{margin-top:14px;font-size:1.7rem;line-height:1.15;color:var(--navy-deep)}
+.fc h3 span{display:block;font-size:1.02rem;margin-top:6px;color:#e0367a}
+.fc-d{margin-top:12px;font-size:.98rem;color:var(--ink-soft);line-height:1.6}
+.fc-tags{margin-top:auto;padding-top:16px;display:flex;flex-wrap:wrap;gap:6px;list-style:none}
+.fc-tags li{font-size:.82rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--cream);color:var(--navy-deep);border:1.5px solid var(--navy-deep)}
+.fc2 h3 span{color:#7a3fb5}.fc3 h3 span{color:#0b7a50}
+.fri-info{margin-top:26px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 30px;background:var(--navy-deep);color:#fff;border-radius:22px;padding:20px 26px}
+.fri-info div{display:flex;flex-direction:column}
+.fri-info span{font-size:.82rem;color:rgba(255,255,255,.7);font-weight:700}
+.fri-info b{font-size:1.2rem}
+.fi-pr b{color:var(--yellow);font-size:1.4rem}
+.fi-pr small{font-size:.85rem;color:rgba(255,255,255,.75)}
+.fi-go{margin-left:auto}
+.gram{margin-top:30px;background:#fff;border-radius:22px;padding:24px 26px;border:2px solid var(--navy-deep)}
+.gram-h h3{font-size:1.4rem;color:var(--navy-deep)}
+.gram-h p{margin-top:6px;color:var(--ink-soft)}
+.gram-h b{color:var(--navy-deep)}
+.gram-t{margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.gt-col{background:var(--cream);border-radius:16px;padding:14px 18px}
+.gt-col p{display:flex;gap:12px;padding:6px 0;border-bottom:1px dashed #e2d79a;font-weight:700;color:var(--navy-deep)}
+.gt-col p:last-child{border-bottom:0}
+.gt-col p b{min-width:3.2em;color:#e0367a}
+.gt-col p.gt-d{border:0;font-size:1.05rem;padding-bottom:8px}
+.gram-n{margin-top:14px;font-size:.9rem;color:var(--ink-soft)}
+.gram .btn{margin-top:16px}
+@media (max-width:1180px){.spr-sticker{right:0;top:-10px;width:130px}.spr-head{padding-right:150px}}
+@media (max-width:860px){.fri{grid-template-columns:minmax(0,1fr)}.fi-go{margin-left:0;width:100%}.spr-head{padding-right:0}.spr-sticker{position:static;display:block;width:110px;margin-top:18px}}
+@media (max-width:560px){.gram-t{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -822,6 +867,7 @@ dialog::backdrop{background:rgba(15,20,48,.86)}
     <a class="brand" href="#main"><img class="brand-logo" src="assets/img/logo.webp" width="256" height="256" alt="">켈리영어독서학원</a>
     <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>메뉴</button>
     <nav class="nav" id="nav" aria-label="주요 메뉴">
+      <a class="nav-new" href="#spring">1월 개강</a>
       <a href="#curriculum">커리큘럼</a>
       <a href="#videos">영상</a>
       <a href="#lab">퀴즈시트</a>
@@ -869,6 +915,69 @@ dialog::backdrop{background:rgba(15,20,48,.86)}
         <source media="(prefers-reduced-motion: reduce)" srcset="assets/emo/e18-s.webp">
         <img src="assets/emo/e18.webp" width="360" height="360" alt="손을 흔드는 켈리콩 캐릭터. 안녕~!">
       </picture>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2027 정규 1차: 금요특강 & 문법반 ================= -->
+<section class="sec spr" id="spring" aria-labelledby="spr-title">
+  <div class="wrap">
+    <div class="spr-head">
+      <p class="spr-badge">2027 정규 1차 · 1월 18일 개강 · 소수 정원 선착순</p>
+      <h2 id="spr-title">금요일엔, <span class="spr-hl">친구들과 함께</span><br>한 권을 깊이 읽어요.</h2>
+      <p class="spr-lead">평소 1:1 독서 수업에서 쌓은 힘을, 금요일에는 친구들과 함께 꺼내 봅니다. 레벨에 맞춘 세 가지 금요특강이 <b>1월 22일(금)</b>에 문을 엽니다.</p>
+      <picture class="sticker spr-sticker">
+        <source media="(prefers-reduced-motion: reduce)" srcset="assets/emo/e32-s.webp">
+        <img src="assets/emo/e32.webp" width="360" height="360" loading="lazy" alt="책을 펼쳐 들고 책 읽자 하는 켈리콩">
+      </picture>
+    </div>
+
+    <div class="fri">
+      <article class="fc fc1">
+        <p class="fc-time"><b>4:00</b>~5:00</p>
+        <p class="fc-lv">LEVEL P~A · 초등 저학년</p>
+        <h3>Truth or Lie<span>비문학 퀴즈 리딩</span></h3>
+        <p class="fc-d">책 속 문장의 25%는 거짓말! 진짜와 거짓을 가려내며 비문학과 처음 친해집니다.</p>
+        <ul class="fc-tags"><li>상어</li><li>공룡</li><li>강아지</li><li>고양이</li><li>발명가</li><li>대통령</li></ul>
+      </article>
+      <article class="fc fc2">
+        <p class="fc-time"><b>5:00</b>~6:00</p>
+        <p class="fc-lv">LEVEL B · 예비 중1</p>
+        <h3>셰익스피어<span>4대 비극</span></h3>
+        <p class="fc-d">고전 원작의 줄거리와 인물의 선택을 따라가며, 중학교 문학 수업에 필요한 깊이 있는 읽기를 시작합니다.</p>
+        <ul class="fc-tags"><li>Hamlet</li><li>Othello</li><li>King Lear</li><li>Macbeth</li></ul>
+      </article>
+      <article class="fc fc3">
+        <p class="fc-time"><b>6:00</b>~7:00</p>
+        <p class="fc-lv">LEVEL B · 초5~6 · SR 3~4점대 추천</p>
+        <h3>중학 구문독해<span>긴 문장 끊어 읽기</span></h3>
+        <p class="fc-d">길고 복잡한 문장을 구조대로 끊어 읽는 법을 익혀, 중학교 독해와 내신을 미리 준비합니다.</p>
+        <ul class="fc-tags"><li>문장 구조</li><li>끊어 읽기</li><li>중학 독해</li></ul>
+      </article>
+    </div>
+
+    <div class="fri-info">
+      <div><span>개강</span><b>1월 22일(금)</b></div>
+      <div><span>수업</span><b>주 1회 60분 · 12회</b></div>
+      <div class="fi-pr"><span>수강료</span><b>3개월 선결제 15만 원</b><small>1개월 5만 원</small></div>
+      <a class="btn btn-yellow fi-go" href="#contact" data-pick="cC5">금요특강 상담 신청</a>
+    </div>
+
+    <div class="gram">
+      <div class="gram-h">
+        <h3>정규 1차 문법반</h3>
+        <p>1월 18일 ~ 4월 14일 · 주 2회 40분 · 3개월 선결제 <b>20만 원</b> <small>(1개월 7만 원)</small></p>
+      </div>
+      <div class="gram-t">
+        <div class="gt-col"><p class="gt-d">월 · 수</p>
+          <p><b>3:30</b>생애첫 문법</p><p><b>4:30</b>STARTER</p><p><b>5:30</b>중1</p><p><b>6:30</b>중2</p>
+        </div>
+        <div class="gt-col"><p class="gt-d">화 · 목</p>
+          <p><b>4:00</b>STARTER</p><p><b>5:00</b>중1</p><p><b>6:00</b>중2</p><p><b>7:00</b>중3</p>
+        </div>
+      </div>
+      <p class="gram-n">문법반과 금요특강은 함께 들을 수 있습니다 · 교재는 따로 구매 · 신청 인원에 따라 반이 바뀔 수 있습니다</p>
+      <a class="btn btn-navy" href="#contact" data-pick="cC3">문법반 상담 신청</a>
     </div>
   </div>
 </section>
@@ -1487,9 +1596,9 @@ dialog::backdrop{background:rgba(15,20,48,.86)}
           <div class="checks">
             <label for="cC1"><input type="checkbox" id="cC1" name="cCourse" value="파닉스">파닉스</label>
             <label for="cC2"><input type="checkbox" id="cC2" name="cCourse" value="원서 리딩">원서 리딩</label>
-            <label for="cC3"><input type="checkbox" id="cC3" name="cCourse" value="문법 · 어휘">문법 · 어휘</label>
+            <label for="cC3"><input type="checkbox" id="cC3" name="cCourse" value="문법반">문법반</label>
             <label for="cC4"><input type="checkbox" id="cC4" name="cCourse" value="영자신문 + 토론">영자신문 + 토론</label>
-            <label for="cC5"><input type="checkbox" id="cC5" name="cCourse" value="12월 원서특강">12월 원서특강</label>
+            <label for="cC5"><input type="checkbox" id="cC5" name="cCourse" value="금요특강">금요특강</label>
           </div>
         </fieldset>
         <div class="field">
@@ -1892,6 +2001,14 @@ dialog::backdrop{background:rgba(15,20,48,.86)}
     renderEmos('kelly');
   }
 
+
+  /* ---- 1월 개강 상담 버튼: 해당 수업 미리 체크 ---- */
+  $$('[data-pick]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var c = document.getElementById(a.getAttribute('data-pick'));
+      if (c && !c.checked) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }
+    });
+  });
   /* ---- 상담 메시지 만들기 ---- */
   var builder = $('#builder');
   if (builder) {
